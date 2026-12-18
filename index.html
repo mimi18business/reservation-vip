@@ -65,6 +65,12 @@
   .slot-btn{display:flex; align-items:center; justify-content:space-between; background:var(--panel-2); border:1px solid var(--line); border-radius:9px; padding:10px 14px; color:var(--text); font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; width:100%; text-align:right; text-decoration:none;}
   .slot-btn:hover{border-color:var(--gold); color:var(--gold);}
   .slot-btn .arrow{font-size:12.5px; color:var(--text-muted);}
+  .month-head{grid-column:1/-1; margin-top:14px; font-size:18px; font-weight:800; color:var(--gold); border-bottom:1px solid var(--line); padding-bottom:8px;}
+  .month-head:first-child{margin-top:0;}
+  .card-note{margin-top:8px; font-size:12.5px; color:var(--text-muted); text-align:center;}
+  .filters{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:22px;}
+  .filter-btn{background:var(--panel); border:1px solid var(--line); color:var(--text); font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; border-radius:999px; cursor:pointer;}
+  .filter-btn.active{background:var(--red); border-color:var(--red); color:#fff;}
 
   .note{margin-top:16px; font-size:13px; color:var(--text-muted); background:var(--panel-2); border-radius:10px; padding:12px 14px; border-inline-start:3px solid var(--gold); max-width:640px; margin-inline:auto;}
 
@@ -136,9 +142,10 @@
 <section id="schedule">
   <div class="wrap">
     <div class="section-head">
-      <h2>جدول الاستشارات — أكتوبر 2026</h2>
-      <p>كل استشارة مدتها ساعة</p>
+      <h2>جدول الاستشارات 2027</h2>
+      <p>الاستشارات يوم الأحد والاثنين صباحاً (9:00 و10:00 و11:00). كل استشارة مدتها ساعة</p>
     </div>
+    <div class="filters" id="filters"></div>
     <div class="schedule-grid" id="scheduleGrid"></div>
   </div>
 </section>
@@ -154,20 +161,111 @@
 <script>
   const CAL_USERNAME = "dounia1academy";
 
+  const S = ["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"];
   const sessions = [
-    { date:"08 أكتوبر 2026", iso:"2026-10-08", day:"الأحد", topic:"كيف ابيع دوراتي؟", slug:"كيف-ابيع-دوراتي", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"11 أكتوبر 2026", iso:"2026-10-11", day:"الأحد", topic:"كيف ابيع دوراتي؟", slug:"كيف-ابيع-دوراتي", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"12 أكتوبر 2026", iso:"2026-10-12", day:"الاثنين", topic:"كيف اطلق مشروعي اون لاين؟", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"14 أكتوبر 2026", iso:"2026-10-14", day:"الاثنين", topic:"كيف اطلق مشروعي اون لاين؟", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً","2:30 مساءً"] },
-    { date:"15 أكتوبر 2026", iso:"2026-10-15", day:"الأحد", topic:"تحدي العروس", slug:"تحدي-العروس", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"22 أكتوبر 2026", iso:"2026-10-22", day:"الاثنين", topic:"برنامج تحليل شيفرة الشخصيات", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"28 أكتوبر 2026", iso:"2026-10-28", day:"الثلاثاء", topic:"كيف اعالج نفسي؟", slug:"كيف-اعالج-نفسي", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] },
-    { date:"29 أكتوبر 2026", iso:"2026-10-29", day:"الأربعاء", topic:"الاستشارات", slug:"الاستشارات", slots:["9:00 صباحاً","10:00 صباحاً","11:00 صباحاً"] }
+    { month:"جانفي 2027", date:"10 جانفي 2027", iso:"2027-01-10", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"جانفي 2027", date:"11 جانفي 2027", iso:"2027-01-11", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"جانفي 2027", date:"17 جانفي 2027", iso:"2027-01-17", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"جانفي 2027", date:"18 جانفي 2027", iso:"2027-01-18", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"جانفي 2027", date:"24 جانفي 2027", iso:"2027-01-24", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"جانفي 2027", date:"25 جانفي 2027", iso:"2027-01-25", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"جانفي 2027", date:"31 جانفي 2027", iso:"2027-01-31", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"مارس 2027", date:"21 مارس 2027", iso:"2027-03-21", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"مارس 2027", date:"22 مارس 2027", iso:"2027-03-22", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"مارس 2027", date:"28 مارس 2027", iso:"2027-03-28", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"مارس 2027", date:"29 مارس 2027", iso:"2027-03-29", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"أفريل 2027", date:"04 أفريل 2027", iso:"2027-04-04", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"أفريل 2027", date:"05 أفريل 2027", iso:"2027-04-05", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"أفريل 2027", date:"11 أفريل 2027", iso:"2027-04-11", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"أفريل 2027", date:"12 أفريل 2027", iso:"2027-04-12", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"أفريل 2027", date:"18 أفريل 2027", iso:"2027-04-18", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"أفريل 2027", date:"19 أفريل 2027", iso:"2027-04-19", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"أفريل 2027", date:"25 أفريل 2027", iso:"2027-04-25", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"أفريل 2027", date:"26 أفريل 2027", iso:"2027-04-26", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"ماي 2027", date:"02 ماي 2027", iso:"2027-05-02", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"ماي 2027", date:"03 ماي 2027", iso:"2027-05-03", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"ماي 2027", date:"09 ماي 2027", iso:"2027-05-09", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"ماي 2027", date:"10 ماي 2027", iso:"2027-05-10", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"ماي 2027", date:"23 ماي 2027", iso:"2027-05-23", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"ماي 2027", date:"24 ماي 2027", iso:"2027-05-24", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"ماي 2027", date:"30 ماي 2027", iso:"2027-05-30", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"ماي 2027", date:"31 ماي 2027", iso:"2027-05-31", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"جوان 2027", date:"07 جوان 2027", iso:"2027-06-07", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"جوان 2027", date:"13 جوان 2027", iso:"2027-06-13", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"جوان 2027", date:"14 جوان 2027", iso:"2027-06-14", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"جوان 2027", date:"20 جوان 2027", iso:"2027-06-20", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"جوان 2027", date:"21 جوان 2027", iso:"2027-06-21", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"جوان 2027", date:"27 جوان 2027", iso:"2027-06-27", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"جوان 2027", date:"28 جوان 2027", iso:"2027-06-28", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"جويلية 2027", date:"04 جويلية 2027", iso:"2027-07-04", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"جويلية 2027", date:"11 جويلية 2027", iso:"2027-07-11", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"جويلية 2027", date:"12 جويلية 2027", iso:"2027-07-12", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"جويلية 2027", date:"18 جويلية 2027", iso:"2027-07-18", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"جويلية 2027", date:"19 جويلية 2027", iso:"2027-07-19", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"جويلية 2027", date:"25 جويلية 2027", iso:"2027-07-25", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"جويلية 2027", date:"26 جويلية 2027", iso:"2027-07-26", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"سبتمبر 2027", date:"05 سبتمبر 2027", iso:"2027-09-05", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"سبتمبر 2027", date:"06 سبتمبر 2027", iso:"2027-09-06", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"سبتمبر 2027", date:"12 سبتمبر 2027", iso:"2027-09-12", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"سبتمبر 2027", date:"13 سبتمبر 2027", iso:"2027-09-13", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"سبتمبر 2027", date:"19 سبتمبر 2027", iso:"2027-09-19", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"سبتمبر 2027", date:"20 سبتمبر 2027", iso:"2027-09-20", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"سبتمبر 2027", date:"26 سبتمبر 2027", iso:"2027-09-26", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"سبتمبر 2027", date:"27 سبتمبر 2027", iso:"2027-09-27", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"أكتوبر 2027", date:"03 أكتوبر 2027", iso:"2027-10-03", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"أكتوبر 2027", date:"04 أكتوبر 2027", iso:"2027-10-04", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"أكتوبر 2027", date:"10 أكتوبر 2027", iso:"2027-10-10", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"أكتوبر 2027", date:"11 أكتوبر 2027", iso:"2027-10-11", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"أكتوبر 2027", date:"17 أكتوبر 2027", iso:"2027-10-17", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"أكتوبر 2027", date:"18 أكتوبر 2027", iso:"2027-10-18", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"أكتوبر 2027", date:"24 أكتوبر 2027", iso:"2027-10-24", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"أكتوبر 2027", date:"25 أكتوبر 2027", iso:"2027-10-25", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"أكتوبر 2027", date:"31 أكتوبر 2027", iso:"2027-10-31", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"نوفمبر 2027", date:"07 نوفمبر 2027", iso:"2027-11-07", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"نوفمبر 2027", date:"08 نوفمبر 2027", iso:"2027-11-08", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"نوفمبر 2027", date:"14 نوفمبر 2027", iso:"2027-11-14", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"نوفمبر 2027", date:"15 نوفمبر 2027", iso:"2027-11-15", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"نوفمبر 2027", date:"21 نوفمبر 2027", iso:"2027-11-21", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"نوفمبر 2027", date:"22 نوفمبر 2027", iso:"2027-11-22", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"نوفمبر 2027", date:"28 نوفمبر 2027", iso:"2027-11-28", day:"الأحد", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"نوفمبر 2027", date:"29 نوفمبر 2027", iso:"2027-11-29", day:"الاثنين", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"ديسمبر 2027", date:"05 ديسمبر 2027", iso:"2027-12-05", day:"الأحد", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"ديسمبر 2027", date:"06 ديسمبر 2027", iso:"2027-12-06", day:"الاثنين", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"ديسمبر 2027", date:"12 ديسمبر 2027", iso:"2027-12-12", day:"الأحد", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S },
+    { month:"ديسمبر 2027", date:"13 ديسمبر 2027", iso:"2027-12-13", day:"الاثنين", topic:"مسار اليسر", note:"تحدي العروس", slug:"تحدي-العروس", slots:S },
+    { month:"ديسمبر 2027", date:"19 ديسمبر 2027", iso:"2027-12-19", day:"الأحد", topic:"الاستشارات الخاصة", note:"", slug:"الاستشارات", slots:S },
+    { month:"ديسمبر 2027", date:"20 ديسمبر 2027", iso:"2027-12-20", day:"الاثنين", topic:"تحليل شيفرة الشخصيات", note:"", slug:"برنامج-تحليل-شيفرة-الشخصيات", slots:S },
+    { month:"ديسمبر 2027", date:"26 ديسمبر 2027", iso:"2027-12-26", day:"الأحد", topic:"كيف أبيع دوراتي؟", note:"", slug:"كيف-ابيع-دوراتي", slots:S },
+    { month:"ديسمبر 2027", date:"27 ديسمبر 2027", iso:"2027-12-27", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S }
   ];
 
   const grid = document.getElementById('scheduleGrid');
+  const filters = document.getElementById('filters');
+  const programs = ['الكل', ...new Set(sessions.map(s => s.topic))];
+  let current = 'الكل';
+  programs.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'filter-btn' + (p === current ? ' active' : '');
+    b.textContent = p;
+    b.addEventListener('click', () => {
+      current = p;
+      filters.querySelectorAll('.filter-btn').forEach(x => x.classList.toggle('active', x.textContent === p));
+      render();
+    });
+    filters.appendChild(b);
+  });
 
-  sessions.forEach(s => {
+  function render(){
+  grid.innerHTML = '';
+  let lastMonth = '';
+  sessions.filter(s => current === 'الكل' || s.topic === current).forEach(s => {
+    if (s.month !== lastMonth) {
+      const h = document.createElement('div');
+      h.className = 'month-head';
+      h.textContent = s.month;
+      grid.appendChild(h);
+      lastMonth = s.month;
+    }
     const card = document.createElement('div');
     card.className = 'card';
 
@@ -177,6 +275,7 @@
       <div class="day-pin">${s.day}</div>
       <div class="card-date">${s.date}</div>
       <div class="topic-banner">${s.topic}</div>
+      ${s.note ? `<div class="card-note">${s.note}</div>` : ''}
     `;
     card.appendChild(top);
 
@@ -200,6 +299,8 @@
     card.appendChild(slotsWrap);
     grid.appendChild(card);
   });
+  }
+  render();
 </script>
 
 </body>
