@@ -135,14 +135,13 @@
         <p>توصلك رسالة فيها كل تفاصيل جلستك.</p>
       </div>
     </div>
-    <div class="note">💳 الدفع يتم عند الجلسة — ميزة حصرية بأكاديميتنا، بدون أي دفع مسبق.</div>
   </div>
 </section>
 
 <section id="schedule">
   <div class="wrap">
     <div class="section-head">
-      <h2>جدول الاستشارات 2027</h2>
+      <h2 id="schedTitle">جدول الاستشارات</h2>
       <p>الاستشارات يوم الأحد والاثنين صباحاً (9:00 و10:00 و11:00). كل استشارة مدتها ساعة</p>
     </div>
     <div class="filters" id="filters"></div>
@@ -239,9 +238,16 @@
     { month:"ديسمبر 2027", date:"27 ديسمبر 2027", iso:"2027-12-27", day:"الاثنين", topic:"كيف أطلق مشروعي أونلاين؟", note:"", slug:"كيف-اطلق-مشروعي-اون-لاين", slots:S }
   ];
 
+  // يبين غير الشهر الجاري: أول شهر فيه موعد ما فاتش، والشهر اللي بعدو يتفتح وحدو كي يكمل هذا
+  const todayISO = new Intl.DateTimeFormat('en-CA', {timeZone:'Africa/Algiers'}).format(new Date());
+  const upcoming = sessions.filter(s => s.iso >= todayISO);
+  const activeMonth = upcoming.length ? upcoming[0].month : null;
+  const visible = upcoming.filter(s => s.month === activeMonth);
+  if (activeMonth) document.getElementById('schedTitle').textContent = 'جدول الاستشارات — ' + activeMonth;
+
   const grid = document.getElementById('scheduleGrid');
   const filters = document.getElementById('filters');
-  const programs = ['الكل', ...new Set(sessions.map(s => s.topic))];
+  const programs = ['الكل', ...new Set(visible.map(s => s.topic))];
   let current = 'الكل';
   programs.forEach(p => {
     const b = document.createElement('button');
@@ -258,7 +264,11 @@
   function render(){
   grid.innerHTML = '';
   let lastMonth = '';
-  sessions.filter(s => current === 'الكل' || s.topic === current).forEach(s => {
+  if (!visible.length) {
+    grid.innerHTML = '<div class="month-head" style="text-align:center;border:none">المواعيد الجاية تتفتح قريباً، تواصلي معنا على واتساب</div>';
+    return;
+  }
+  visible.filter(s => current === 'الكل' || s.topic === current).forEach(s => {
     if (s.month !== lastMonth) {
       const h = document.createElement('div');
       h.className = 'month-head';
